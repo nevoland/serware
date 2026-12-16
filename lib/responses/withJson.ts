@@ -1,4 +1,4 @@
-import { withContentType } from "./withContentType.js";
+import { withContentType } from "./withContentType.ts";
 
 const { JSON } = global;
 

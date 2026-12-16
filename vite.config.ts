@@ -1,18 +1,33 @@
-import { resolve } from "path";
+import { resolve } from "node:path";
 
 import preact from "@preact/preset-vite";
-import { defineConfig } from "vite";
+import tailwindcss from "@tailwindcss/vite";
+import { defaultClientConditions, defineConfig } from "vite";
 import moduleList from "vite-plugin-module-list";
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  base: "/",
   build: {
-    outDir: "dist/demo",
+    emptyOutDir: true,
+    outDir: resolve("public"),
+    reportCompressedSize: false,
+    rollupOptions: {
+      output: {
+        assetFileNames: "[hash].[ext]",
+        chunkFileNames: "[hash].js",
+        entryFileNames: "[hash].js",
+      },
+    },
+    sourcemap: true,
   },
   clearScreen: false,
+  define: {
+    "import.meta.env.SERVER_URL": JSON.stringify(process.env.SERVER_URL ?? ""),
+  },
   plugins: [
     moduleList({
       mode: {
-        extension: "js",
+        extension: true,
         language: "ts",
       },
       outputPath: resolve("lib/adapters.ts"),
@@ -20,7 +35,7 @@ export default defineConfig({
     }),
     moduleList({
       mode: {
-        extension: "js",
+        extension: true,
         language: "ts",
       },
       outputPath: resolve("lib/constants.ts"),
@@ -28,7 +43,7 @@ export default defineConfig({
     }),
     moduleList({
       mode: {
-        extension: "js",
+        extension: true,
         language: "ts",
       },
       outputPath: resolve("lib/errors.ts"),
@@ -36,7 +51,7 @@ export default defineConfig({
     }),
     moduleList({
       mode: {
-        extension: "js",
+        extension: true,
         language: "ts",
       },
       outputPath: resolve("lib/handlers.ts"),
@@ -44,15 +59,17 @@ export default defineConfig({
     }),
     moduleList({
       mode: {
-        extension: "js",
+        extension: true,
         language: "ts",
       },
       outputPath: resolve("lib/responses.ts"),
       rootPath: resolve("lib/responses"),
     }),
     moduleList({
+      // Excludes tests and the worker script of `reload`, which exports nothing
+      exclude: /(?:\.(?:tests?|spec)\.[^.]+|\/reloadWorker\.ts)$/,
       mode: {
-        extension: "js",
+        extension: true,
         language: "ts",
       },
       outputPath: resolve("lib/tools.ts"),
@@ -60,13 +77,35 @@ export default defineConfig({
     }),
     moduleList({
       mode: {
-        extension: "js",
+        extension: true,
         language: "ts",
         type: true,
       },
       outputPath: resolve("lib/types.ts"),
       rootPath: resolve("lib/types"),
     }),
+    moduleList({
+      mode: {
+        extension: "js",
+        language: "ts",
+      },
+      outputPath: resolve("src/client/components.ts"),
+      rootPath: resolve("src/client/components"),
+    }),
+    moduleList({
+      mode: {
+        extension: "js",
+        language: "ts",
+      },
+      outputPath: resolve("src/client/tools.ts"),
+      rootPath: resolve("src/client/tools"),
+    }),
     preact(),
+    tailwindcss(),
   ],
-});
+  publicDir: resolve("src/public"),
+  resolve: {
+    conditions: [...defaultClientConditions, mode],
+  },
+  root: "src/client",
+}));

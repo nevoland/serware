@@ -1,6 +1,6 @@
 import { reduce, split } from "lodash-es";
 
-import { getAcceptedEncoding } from "./getAcceptedEncoding.js";
+import { getAcceptedEncoding } from "./getAcceptedEncoding.ts";
 
 export function getAcceptedEncodingList(acceptEncoding) {
   return reduce(

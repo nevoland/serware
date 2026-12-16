@@ -2,7 +2,7 @@ import { Buffer } from "buffer";
 
 import { isString } from "lodash-es";
 
-import { isStream } from "./isStream.js";
+import { isStream } from "./isStream.ts";
 
 const { isBuffer } = Buffer;
 

@@ -1,12 +1,15 @@
-import { respond } from "../tools/respond.js";
+import { finished } from "stream";
+
+import { respond } from "../tools/respond.ts";
 
 export function onUse(handle) {
   /*
-  Adapts a Serware `handler` to the [`connect`](https://github.com/senchalabs/connect) API.
-  Note that the `handler` second argument, `next`, calls the next middleware, preventing any changes to the response object. Nothing is returned by 
+  Adapts a Serware `handle` to the [`connect`](https://github.com/senchalabs/connect) middleware API, also used by Express.
+  When `handle` calls `next`, the next middleware handles the request, and `next` resolves with the response once that middleware finished it. The Serware handlers can then inspect the response, but not change it, as it is already sent.
+  Errors thrown by `handle` are passed to the next error middleware.
   */
-  return async function (request, response, next) {
-    request.respond = function (options) {
+  return async function serwareMiddleware(request, response, next) {
+    request.respond = function respondToRequest(options) {
       if (options == null) {
         return response;
       }
@@ -16,13 +19,29 @@ export function onUse(handle) {
       }
       return respond(response, options);
     };
-    await handle(request, (request) => {
-      if (request != null) {
-        throw new Error(
-          'Calls to "next" should be performed without any argument.',
-        );
+    let isPassedOn = false;
+    try {
+      const answer = await handle(request, () => {
+        isPassedOn = true;
+        return new Promise((resolve) => {
+          finished(response, () => {
+            resolve(response);
+          });
+          next();
+        });
+      });
+      if (
+        !answer.writableEnded &&
+        answer.getHeader("Connection") !== "keep-alive"
+      ) {
+        answer.end();
       }
-      next();
-    });
+    } catch (error) {
+      if (isPassedOn) {
+        // The next middleware already handled the request
+        throw error;
+      }
+      next(error);
+    }
   };
 }

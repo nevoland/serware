@@ -1,4 +1,4 @@
-import { toObject } from "./toObject.js";
+import { toObject } from "../tools/toObject.ts";
 
 export function withContentType(contentType, body, options = null) {
   return {

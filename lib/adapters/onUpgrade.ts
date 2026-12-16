@@ -1,6 +1,6 @@
 import { kServerResponse } from "_http_server";
 
-import { respond } from "../tools/respond.js";
+import { respond } from "../tools/respond.ts";
 
 export function onUpgrade(next) {
   return async function handler(request, socket, head) {

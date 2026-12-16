@@ -1,8 +1,8 @@
 import { createGzip, createBrotliCompress } from "zlib";
 
-import { pipe } from "../tools/pipe.js";
-import { toReadableStream } from "../tools/toReadableStream.js";
-import { GZIP, BR } from "../getAcceptedEncoding.js";
+import { pipe } from "../tools/pipe.ts";
+import { toReadableStream } from "../tools/toReadableStream.ts";
+import { GZIP, BR } from "../tools/getAcceptedEncoding.ts";
 
 export async function writeCompressibleBody(request, next) {
   const response = await next(request);

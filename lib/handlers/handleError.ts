@@ -3,8 +3,8 @@ import { ServerResponse as DefaultResponse, STATUS_CODES } from "http";
 
 import { isString, isBuffer } from "lodash-es";
 
-import { pipe } from "./tools/pipe.js";
-import { toReadableStream } from "./toReadableStream.js";
+import { pipe } from "../tools/pipe.ts";
+import { toReadableStream } from "../tools/toReadableStream.ts";
 
 const { byteLength } = Buffer;
 

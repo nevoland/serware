@@ -1,7 +1,7 @@
-import { onRequest } from "./onRequest.js";
-import { MockRequest } from "./MockRequest.js";
-import { MockSocket } from "./MockSocket.js";
-import { MockResponse } from "./MockResponse.js";
+import { onRequest } from "../adapters/onRequest.ts";
+import { MockRequest } from "../adapters/MockRequest.ts";
+import { MockSocket } from "../adapters/MockSocket.ts";
+import { MockResponse } from "../adapters/MockResponse.ts";
 
 export async function ask(handler, options = {}) {
   const answer = onRequest(handler);

@@ -1,7 +1,7 @@
-import { randomBytes } from "./tools/randomBytes.js";
-import { getCookies } from "./getCookies.js";
-import { setCookie } from "./setCookie.js";
-import { getNow } from "./getNow.js";
+import { randomBytes } from "../tools/randomBytes.ts";
+import { getCookies } from "../tools/getCookies.ts";
+import { setCookie } from "../tools/setCookie.ts";
+import { getNow } from "../tools/getNow.ts";
 
 export function session({
   store,

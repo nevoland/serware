@@ -1,4 +1,4 @@
-import { GZIP, BR } from "./getAcceptedEncoding.js";
+import { GZIP, BR } from "./getAcceptedEncoding.ts";
 
 export function isCompressible(request) {
   const acceptEncoding = request.headers["accept-encoding"];

@@ -1,7 +1,7 @@
-export * from "./adapters.js";
-export * from "./constants.js";
-export * from "./errors.js";
-export * from "./handlers.js";
-export * from "./responses.js";
-export * from "./tools.js";
-export type * from "./types.js";
+export * from "./adapters.ts";
+export * from "./constants.ts";
+export * from "./errors.ts";
+export * from "./handlers.ts";
+export * from "./responses.ts";
+export * from "./tools.ts";
+export type * from "./types.ts";

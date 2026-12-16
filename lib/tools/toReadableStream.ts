@@ -1,7 +1,7 @@
 import { Buffer } from "buffer";
 import { Readable } from "stream";
 
-import { isStream } from "./isStream.js";
+import { isStream } from "./isStream.ts";
 
 const { isBuffer } = Buffer;
 

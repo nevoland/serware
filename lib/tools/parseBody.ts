@@ -5,7 +5,7 @@ import { Buffer } from "buffer";
 import iconvLite from "iconv-lite";
 const { getDecoder: baseGetDecoder } = iconvLite;
 
-import { HTTPError } from "../errors/HTTPError.js";
+import { HTTPError } from "../errors/HTTPError.ts";
 
 export function parseBody(
   request,

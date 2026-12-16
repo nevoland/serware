@@ -1,5 +1,5 @@
-import { pipe } from "../tools/pipe.js";
-import { toReadableStream } from "../tools/toReadableStream.js";
+import { pipe } from "../tools/pipe.ts";
+import { toReadableStream } from "../tools/toReadableStream.ts";
 
 export async function writeBody(request, next) {
   const response = await next(request);

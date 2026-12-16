@@ -5,10 +5,10 @@ import { stat } from "fs/promises";
 import { stubFalse } from "lodash-es";
 import { lookup } from "mime-types";
 
-import { getAcceptedEncodingList } from "./getAcceptedEncodingList.js";
-import { isChildPath } from "./isChildPath.js";
-import { COMPRESSIBLE_CONTENT_TYPES } from "./COMPRESSIBLE_CONTENT_TYPES.js";
-import { STATUS_CODES } from "./STATUS_CODES.js";
+import { getAcceptedEncodingList } from "../tools/getAcceptedEncodingList.ts";
+import { isChildPath } from "../tools/isChildPath.ts";
+import { COMPRESSIBLE_CONTENT_TYPES } from "../constants/COMPRESSIBLE_CONTENT_TYPES.ts";
+import { STATUS_CODES } from "../constants/STATUS_CODES.ts";
 
 const { decodeURI, Date } = global;
 
