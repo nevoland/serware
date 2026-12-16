@@ -1,0 +1,13 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`writes body 1`] = `
+"HTTP/1.1 200 OK
+Connection: keep-alive
+Transfer-Encoding: chunked
+
+d
+Response body
+0
+
+"
+`;

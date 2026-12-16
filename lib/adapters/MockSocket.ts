@@ -1,6 +1,24 @@
 import { Duplex } from "stream";
 
+/**
+ * Socket that keeps the chunks written to it, to test handlers without a network connection.
+ */
 export class MockSocket extends Duplex {
+  bufferSize: number;
+  bytesRead: number;
+  bytesWritten: number;
+  /**
+   * Chunks written to the socket.
+   */
+  chunks: Buffer[];
+  connecting: boolean;
+  localAddress: string;
+  localPort: number;
+  pending: boolean;
+  remoteAddress: string;
+  remoteFamily: string;
+  remotePort: number;
+
   constructor() {
     super();
     this.bufferSize = 4096;
@@ -16,21 +34,24 @@ export class MockSocket extends Duplex {
     this.chunks = [];
   }
 
-  _write(chunk, encoding, callback) {
+  _write(
+    chunk: Buffer,
+    _encoding: BufferEncoding,
+    callback: (error?: Error | null) => void,
+  ) {
     this.chunks.push(chunk);
     callback(null);
   }
 
   address() {
     return {
-      port: 80,
-      family: "IPv4",
       address: "127.0.0.1",
+      family: "IPv4",
+      port: 80,
     };
   }
 
-  // eslint-disable-next-line no-unused-vars
-  connect(optionsOrPathOrPort, hostOrListener) {
+  connect() {
     return this;
   }
 
@@ -38,18 +59,15 @@ export class MockSocket extends Duplex {
     return this;
   }
 
-  // eslint-disable-next-line no-unused-vars
-  setKeepAlive(enable = false, initialDelay = 0) {
+  setKeepAlive() {
     return this;
   }
 
-  // eslint-disable-next-line no-unused-vars
-  setNoDelay(noDelay = true) {
+  setNoDelay() {
     return this;
   }
 
-  // eslint-disable-next-line no-unused-vars
-  setTimeout(delay, callback) {
+  setTimeout(_delay: number, _callback?: () => void) {
     return this;
   }
 

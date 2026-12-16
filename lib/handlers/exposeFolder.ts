@@ -1,17 +1,25 @@
-import { join, normalize } from "path";
-import { createReadStream } from "fs";
+import { type Stats, createReadStream } from "fs";
 import { stat } from "fs/promises";
+import { join, normalize } from "path";
 
 import { stubFalse } from "lodash-es";
 import { lookup } from "mime-types";
 
-import { getAcceptedEncodingList } from "../tools/getAcceptedEncodingList.ts";
-import { isChildPath } from "../tools/isChildPath.ts";
 import { COMPRESSIBLE_CONTENT_TYPES } from "../constants/COMPRESSIBLE_CONTENT_TYPES.ts";
 import { STATUS_CODES } from "../constants/STATUS_CODES.ts";
+import { getAcceptedEncodingList } from "../tools/getAcceptedEncodingList.ts";
+import { isChildPath } from "../tools/isChildPath.ts";
+import type { ExposeFolderOptions, Handler } from "../types.ts";
 
 const { decodeURI, Date } = global;
 
+/**
+ * Responds with the file of the folder at `path` that the URL path designates, or passes the request on to the next handler if there is none.
+ * The remaining part of the URL path to route, `request.pathname`, designates the file if it is set.
+ *
+ * @param options The options.
+ * @returns A handler.
+ */
 export function exposeFolder({
   path: folderPath,
   index,
@@ -20,8 +28,8 @@ export function exposeFolder({
   lastModified = true,
   compressibleContentTypes = COMPRESSIBLE_CONTENT_TYPES,
   getContentType = lookup,
-}) {
-  return async function (request, next) {
+}: ExposeFolderOptions): Handler {
+  return async function exposeFolder(request, next) {
     const pathname = normalize(
       join(
         folderPath,
@@ -31,11 +39,16 @@ export function exposeFolder({
     if (!isChildPath(folderPath, pathname)) {
       return next(request);
     }
-    let stats;
+    let stats: Stats;
     try {
       stats = await stat(pathname);
     } catch (error) {
-      if (error.code === "ENOENT") {
+      if (
+        error != null &&
+        typeof error === "object" &&
+        "code" in error &&
+        error.code === "ENOENT"
+      ) {
         return next(request);
       }
       throw error;
@@ -78,7 +91,7 @@ export function exposeFolder({
         );
         const { length } = acceptedEncodingList;
         for (let i = 0; i < length; i++) {
-          const acceptedEncoding = acceptedEncodingList[i];
+          const acceptedEncoding = acceptedEncodingList[i]!;
           const compressedPathname = `${pathname}.${acceptedEncoding}`;
           try {
             const stats = await stat(compressedPathname);
@@ -88,7 +101,7 @@ export function exposeFolder({
               response.setHeader("Content-Encoding", acceptedEncoding);
               return response;
             }
-          } catch (error) {
+          } catch {
             // Ignore
           }
         }

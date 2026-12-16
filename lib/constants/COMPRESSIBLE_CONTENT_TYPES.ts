@@ -1,3 +1,6 @@
+/**
+ * Content types that are worth compressing, as keys with a `true` value.
+ */
 export const COMPRESSIBLE_CONTENT_TYPES = {
   "application/atom_xml": true,
   "application/javascript": true,

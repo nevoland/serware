@@ -1,0 +1,17 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`writes content length 1`] = `
+"HTTP/1.1 200 OK
+Content-Length: 13
+Connection: keep-alive
+
+Should be 13."
+`;
+
+exports[`writes content length of buffer body 1`] = `
+"HTTP/1.1 200 OK
+Content-Length: 13
+Connection: keep-alive
+
+Should be 13."
+`;

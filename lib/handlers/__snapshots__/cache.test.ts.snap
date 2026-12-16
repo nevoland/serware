@@ -1,0 +1,13 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`responds with the cached response 1`] = `
+"HTTP/1.1 404 Not Found
+Connection: keep-alive
+Transfer-Encoding: chunked
+
+9
+Not found
+0
+
+"
+`;

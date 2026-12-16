@@ -1,27 +1,40 @@
 import { Buffer } from "buffer";
-import { ServerResponse as DefaultResponse, STATUS_CODES } from "http";
+import { STATUS_CODES } from "http";
 
-import { isString, isBuffer } from "lodash-es";
+import { isString } from "lodash-es";
 
 import { pipe } from "../tools/pipe.ts";
 import { toReadableStream } from "../tools/toReadableStream.ts";
+import type { HandleErrorOptions, Handler, Response } from "../types.ts";
 
-const { byteLength } = Buffer;
+const { byteLength, isBuffer } = Buffer;
 
-export function handleError({ callback, Response = DefaultResponse } = {}) {
-  return async function (request, next) {
+/**
+ * Responds to the errors that the next handlers throw. The response of the request is cleared of what the next handlers set on it, then its status code is set to the `status` or the `statusCode` property of the error, or to `500` if there is none, and its body to the error message.
+ * If the headers of the response are already sent, it is too late to respond to the error: the response is destroyed instead, which closes the connection.
+ *
+ * @param options The options.
+ * @returns A handler.
+ */
+export function handleError({ callback }: HandleErrorOptions = {}): Handler {
+  return async function handleError(request, next) {
     try {
       return await next(request);
     } catch (error) {
-      // Create a new response object
-      const response = new Response(request);
-      const { connection: socket } = request;
-      if (socket._httpMessage) {
-        socket._httpMessage = null;
+      // Responding with the response of the request lets the server carry on with the next requests of the connection
+      // With options, the upgrade adapter creates a response that rejects the upgrade
+      const response = request.respond({});
+      if (response.headersSent) {
+        if (callback) {
+          await callback(error, request, response);
+        }
+        response.destroy();
+        return response;
       }
-      response.assignSocket(socket);
-      response.statusCode = error.status ?? error.statusCode ?? 500;
-      response.body = response.statusCode ? error.message : undefined;
+      clearResponse(response);
+      const thrownError = error as ThrownError;
+      response.statusCode = thrownError.status ?? thrownError.statusCode ?? 500;
+      response.body = response.statusCode ? thrownError.message : undefined;
       if (callback) {
         await callback(error, request, response);
       }
@@ -31,7 +44,10 @@ export function handleError({ callback, Response = DefaultResponse } = {}) {
           !response.hasHeader("Content-Length") &&
           (isString(body) || isBuffer(body))
         ) {
-          response.setHeader("Content-Length", byteLength(body, charset));
+          response.setHeader(
+            "Content-Length",
+            byteLength(body, charset ?? undefined),
+          );
         }
         response.writeHead(
           statusCode,
@@ -49,4 +65,31 @@ export function handleError({ callback, Response = DefaultResponse } = {}) {
       return response;
     }
   };
+}
+
+/**
+ * Properties of a thrown error that `handleError` reads, such as the ones of an `HTTPError`.
+ */
+type ThrownError = {
+  message?: string;
+  status?: number;
+  statusCode?: number;
+};
+
+/**
+ * Clears what the handlers set on the `response`: its headers, its status message, and the properties that the handlers read to write it.
+ *
+ * @param response The response, which headers are not sent yet.
+ */
+function clearResponse(response: Response) {
+  for (const name of response.getHeaderNames()) {
+    response.removeHeader(name);
+  }
+  response.statusMessage = "";
+  response.body = undefined;
+  response.charset = undefined;
+  response.compress = undefined;
+  response.cookies = undefined;
+  response.refreshSession = undefined;
+  response.tube = undefined;
 }

@@ -1,6 +1,18 @@
 import { getAcceptedEncoding } from "../tools/getAcceptedEncoding.ts";
+import type { NextHandler, Request, Response } from "../types.ts";
 
-export async function writeContentEncoding(request, next) {
+/**
+ * Sets the `Content-Encoding` header of the response that the next handlers return to the preferred compression encoding that the client accepts, if `response.compress` is `true` and the header is not set yet.
+ * If the client accepts no compression encoding, it sets `response.compress` to `false`.
+ *
+ * @param request The request.
+ * @param next The next handler.
+ * @returns The response.
+ */
+export async function writeContentEncoding(
+  request: Request,
+  next: NextHandler,
+): Promise<Response> {
   const acceptedEncoding = getAcceptedEncoding(
     request.headers["accept-encoding"],
   );

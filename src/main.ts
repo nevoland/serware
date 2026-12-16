@@ -13,15 +13,13 @@ const handle = combine(
   writeCompressibleBody,
   writeHeaders,
   writeContentLength,
-  (request) => {
-    request.response(withText("Hello"));
-  },
+  (request) => request.respond(withText("Hello")),
 );
 
 function main() {
   const server = new HTTPServer();
   server.on("request", onRequest(handle));
-  server.on("clientError", (error, socket) => {
+  server.on("clientError", (_error, socket) => {
     socket.end("HTTP/1.1 400 Bad Request\r\n\r\n");
   });
   server.on("close", () => {

@@ -1,9 +1,38 @@
+import type { IncomingHttpHeaders } from "http";
 import { Readable } from "stream";
 
+import type { MockRequestOptions } from "../types.ts";
+import type { MockSocket } from "./MockSocket.ts";
+
+/**
+ * Readable stream that stands in for the incoming message of a Node HTTP server, to test handlers without a network connection.
+ */
 export class MockRequest extends Readable {
+  aborted: boolean;
+  body: string | Buffer | null;
+  complete: boolean;
+  connection: MockSocket | null;
+  cookies: Record<string, string | undefined> | undefined;
+  headers: IncomingHttpHeaders;
+  httpVersion: string;
+  httpVersionMajor: number;
+  httpVersionMinor: number;
+  method: string;
+  rawHeaders: string[];
+  rawTrailers: string[];
+  socket: MockSocket | null;
+  trailers: NodeJS.Dict<string>;
+  url: string;
+
   constructor(
-    { method = "GET", headers = {}, url = "/", cookies, body = null } = {},
-    socket = null,
+    {
+      method = "GET",
+      headers = {},
+      url = "/",
+      cookies,
+      body = null,
+    }: MockRequestOptions = {},
+    socket: MockSocket | null = null,
   ) {
     super();
     this.aborted = false;
@@ -31,11 +60,12 @@ export class MockRequest extends Readable {
     }
   }
 
-  // eslint-disable-next-line no-unused-vars
-  destroy(error) {}
+  destroy() {
+    return this;
+  }
 
-  setTimeout(delay, callback) {
-    this.connection.setTimeout(delay, callback);
+  setTimeout(delay: number, callback?: () => void) {
+    this.connection!.setTimeout(delay, callback);
     return this;
   }
 }

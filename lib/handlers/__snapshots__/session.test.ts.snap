@@ -1,0 +1,36 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`creates session 1`] = `
+"HTTP/1.1 200 OK
+Set-Cookie: session=newKey; Max-Age=604800; Path=/; Expires=Sun, 29 Apr 1984 02:00:00 GMT; HttpOnly; SameSite=Lax
+Connection: keep-alive
+Content-Length: 0
+
+"
+`;
+
+exports[`deletes existing session 1`] = `
+"HTTP/1.1 200 OK
+Set-Cookie: session=; Max-Age=0; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly; SameSite=Lax
+Connection: keep-alive
+Content-Length: 0
+
+"
+`;
+
+exports[`refreshes session key 1`] = `
+"HTTP/1.1 200 OK
+Set-Cookie: session=newKey; Max-Age=604800; Path=/; Expires=Sun, 29 Apr 1984 02:00:00 GMT; HttpOnly; SameSite=Lax
+Connection: keep-alive
+Content-Length: 0
+
+"
+`;
+
+exports[`uses existing session 1`] = `
+"HTTP/1.1 200 OK
+Connection: keep-alive
+Content-Length: 0
+
+"
+`;

@@ -3,15 +3,27 @@ import { Worker } from "worker_threads";
 
 import { debounce } from "lodash-es";
 
+import type { ReloadOptions } from "../types.ts";
+
 // Same extension as this module: `.ts` when run from the sources, `.js` once built
 const WORKER_MODULE = new URL(
   `./reloadWorker${extname(new URL(import.meta.url).pathname)}`,
   import.meta.url,
 );
 
-export function reload({ modulePath, watcher, onReload, delay = 1000 }) {
-  let worker = null;
-  async function reloadServer(modulePath) {
+/**
+ * Starts the module at `modulePath` in a worker thread once the `watcher` is ready, and restarts it when the `watcher` reports a file change, once no other change happened during `delay`.
+ *
+ * @param options The options.
+ */
+export function reload({
+  modulePath,
+  watcher,
+  onReload,
+  delay = 1000,
+}: ReloadOptions) {
+  let worker: Worker | null = null;
+  async function reloadServer(modulePath: string) {
     if (worker) {
       await request(worker, "close");
       await terminate(worker);
@@ -34,7 +46,7 @@ export function reload({ modulePath, watcher, onReload, delay = 1000 }) {
     await reloadServer(modulePath);
     watcher.on(
       "change",
-      debounce(async (path) => {
+      debounce(async (path: string) => {
         if (onReload) {
           onReload(path);
         }
@@ -44,8 +56,19 @@ export function reload({ modulePath, watcher, onReload, delay = 1000 }) {
   });
 }
 
-async function request(worker, command) {
-  const response = new Promise((resolve) => {
+/**
+ * Message that the worker sends once it handled a command.
+ */
+type WorkerMessage = {
+  type: "error" | "success";
+  value?: string;
+};
+
+async function request(
+  worker: Worker,
+  command?: string,
+): Promise<WorkerMessage> {
+  const response = new Promise<string>((resolve) => {
     worker.once("message", resolve);
   });
   if (command != null) {
@@ -54,10 +77,10 @@ async function request(worker, command) {
   return JSON.parse(await response);
 }
 
-async function terminate(worker) {
+async function terminate(worker: Worker) {
   try {
     return await worker.terminate();
-  } catch (error) {
+  } catch {
     // Ignore
   }
 }

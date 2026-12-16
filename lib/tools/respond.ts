@@ -1,12 +1,21 @@
+import type { HeaderMap, RespondOptions, Response } from "../types.ts";
+
+/**
+ * Applies the `options` to the `response`: sets its status code, its headers, its body, and its character encoding.
+ *
+ * @param response The response to change.
+ * @param options The changes to apply.
+ * @returns The `response`.
+ */
 export function respond(
-  response,
-  { status, statusCode = status, headers, body, charset },
+  response: Response,
+  { status, statusCode = status, headers, body, charset }: RespondOptions,
 ) {
   if (statusCode != null) {
     response.statusCode = statusCode;
   }
   if (headers != null) {
-    if (typeof headers.entries === "function") {
+    if (hasEntries(headers)) {
       for (const value of headers.entries()) {
         if (value[1] == null) {
           continue;
@@ -19,7 +28,7 @@ export function respond(
         if (value == null) {
           continue;
         }
-        response.setHeader(name, headers[name]);
+        response.setHeader(name, value);
       }
     }
   }
@@ -30,4 +39,10 @@ export function respond(
     response.charset = charset;
   }
   return response;
+}
+
+function hasEntries(
+  headers: HeaderMap,
+): headers is Extract<HeaderMap, { entries(): unknown }> {
+  return typeof headers.entries === "function";
 }

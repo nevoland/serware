@@ -1,0 +1,19 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`writes cookies 1`] = `
+"HTTP/1.1 200 OK
+Set-Cookie: first=value; Expires=Sun, 22 Apr 1984 02:00:00 GMT; HttpOnly; SameSite=Lax
+Set-Cookie: second=42
+Connection: keep-alive
+Content-Length: 0
+
+"
+`;
+
+exports[`writes nothing when no cookies set 1`] = `
+"HTTP/1.1 200 OK
+Connection: keep-alive
+Content-Length: 0
+
+"
+`;

@@ -1,40 +1,85 @@
 // Adapted from `raw-body` by Jonathan Ong & Douglas Christopher Wilson
 
 import { Buffer } from "buffer";
+import type { Readable } from "stream";
 
 import iconvLite from "iconv-lite";
-const { getDecoder: baseGetDecoder } = iconvLite;
 
 import { HTTPError } from "../errors/HTTPError.ts";
 
+const { getDecoder: baseGetDecoder } = iconvLite;
+
+/**
+ * Reads the whole content of the `request` stream, and resolves with it as a string decoded with the `encoding`, or as a buffer if the `encoding` is `null` or empty.
+ *
+ * @param request The stream to read, such as a request.
+ * @param encoding The character encoding of the content. Defaults to `utf8`.
+ * @param contentLength The expected length of the content, in bytes, if known.
+ * @param limit The maximum length of the content, in bytes, if any.
+ * @returns A promise that resolves with the content.
+ * @throws An `HTTPError` with the `413` status code if the content is longer than the `limit`, with the `400` status code if its length differs from the `contentLength` or if the request is aborted, or with the `415` status code if the `encoding` is not supported.
+ */
 export function parseBody(
-  request,
-  encoding = "utf8",
-  contentLength = null,
-  limit = null,
-) {
+  request: Readable,
+  encoding: null | "",
+  contentLength?: number | null,
+  limit?: number | null,
+): Promise<Buffer>;
+export function parseBody(
+  request: Readable,
+  encoding?: string,
+  contentLength?: number | null,
+  limit?: number | null,
+): Promise<string>;
+export function parseBody(
+  request: Readable,
+  encoding?: string | null,
+  contentLength?: number | null,
+  limit?: number | null,
+): Promise<string | Buffer>;
+export function parseBody(
+  request: Readable,
+  encoding: string | null = "utf8",
+  contentLength: number | null = null,
+  limit: number | null = null,
+): Promise<string | Buffer> {
   return new Promise((resolve, reject) => {
     readStream(request, encoding, contentLength, limit, resolve, reject);
   });
 }
 
+/**
+ * Internal properties of a readable stream that tell whether it decodes its content.
+ */
+type ReadableInternals = Readable & {
+  _decoder?: unknown;
+  _readableState?: { decoder?: unknown; encoding?: unknown };
+};
+
 const ICONV_ENCODING_MESSAGE_REGEXP = /^Encoding not recognized: /;
 
-function getDecoder(encoding) {
+function getDecoder(encoding: string | null) {
   if (!encoding) {
     return null;
   }
   try {
     return baseGetDecoder(encoding);
   } catch (error) {
-    if (!ICONV_ENCODING_MESSAGE_REGEXP.test(error.message)) {
+    if (!ICONV_ENCODING_MESSAGE_REGEXP.test((error as Error).message)) {
       throw error;
     }
     throw new HTTPError(415, `Specified encoding is unsupported: ${encoding}`);
   }
 }
 
-function readStream(request, encoding, contentLength, limit, resolve, reject) {
+function readStream(
+  request: Readable,
+  encoding: string | null,
+  contentLength: number | null,
+  limit: number | null,
+  resolve: (content: string | Buffer) => void,
+  reject: (error: unknown) => void,
+) {
   let complete = false;
   let sync = true;
 
@@ -46,20 +91,21 @@ function readStream(request, encoding, contentLength, limit, resolve, reject) {
       ),
     );
   }
-  const state = request._readableState;
-  if (request._decoder || (state && (state.encoding || state.decoder))) {
+  const internals = request as ReadableInternals;
+  const state = internals._readableState;
+  if (internals._decoder || (state && (state.encoding || state.decoder))) {
     done(new HTTPError(500, "Stream encoding should not be set"));
   }
 
   let received = 0;
-  let decoder;
+  let decoder: ReturnType<typeof getDecoder>;
   try {
     decoder = getDecoder(encoding);
   } catch (error) {
     return done(error);
   }
 
-  let buffer = decoder ? "" : [];
+  let buffer: string | Buffer[] | null = decoder ? "" : [];
   request.on("aborted", onAborted);
   request.on("close", cleanup);
   request.on("data", onData);
@@ -68,7 +114,7 @@ function readStream(request, encoding, contentLength, limit, resolve, reject) {
 
   sync = false;
 
-  function done(error, buffer) {
+  function done(error: unknown, buffer?: string | Buffer) {
     complete = true;
     if (sync) {
       process.nextTick(invokeCallback);
@@ -82,7 +128,7 @@ function readStream(request, encoding, contentLength, limit, resolve, reject) {
         reject(error);
         return;
       }
-      resolve(buffer);
+      resolve(buffer!);
     }
   }
 
@@ -93,12 +139,12 @@ function readStream(request, encoding, contentLength, limit, resolve, reject) {
     done(new HTTPError(400, "Request aborted"));
   }
 
-  function onData(chunk) {
+  function onData(chunk: Buffer) {
     if (complete) {
       return;
     }
     received += chunk.length;
-    if (limit !== null && received > limit) {
+    if (limit != null && received > limit) {
       done(
         new HTTPError(
           413,
@@ -106,13 +152,13 @@ function readStream(request, encoding, contentLength, limit, resolve, reject) {
         ),
       );
     } else if (decoder) {
-      buffer += decoder.write(chunk);
+      buffer = (buffer as string) + decoder.write(chunk);
     } else {
-      buffer.push(chunk);
+      (buffer as Buffer[]).push(chunk);
     }
   }
 
-  function onEnd(error) {
+  function onEnd(error?: unknown) {
     if (complete) {
       return;
     }
@@ -128,8 +174,8 @@ function readStream(request, encoding, contentLength, limit, resolve, reject) {
       );
     }
     const string = decoder
-      ? buffer + (decoder.end() || "")
-      : Buffer.concat(buffer);
+      ? (buffer as string) + (decoder.end() || "")
+      : Buffer.concat(buffer as Buffer[]);
     done(null, string);
   }
 

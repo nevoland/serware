@@ -1,11 +1,18 @@
-export function getAcceptedEncoding(acceptEncoding) {
+/**
+ * Returns the preferred compression encoding among the ones that the `acceptEncoding` header value lists: `gzip`, then `br`.
+ *
+ * @param acceptEncoding The value of the `Accept-Encoding` header.
+ * @returns The accepted encoding, or `undefined` if none is supported.
+ */
+export function getAcceptedEncoding(acceptEncoding?: string) {
+  if (!acceptEncoding) {
+    return undefined;
+  }
   switch (true) {
-    case !acceptEncoding:
-      return undefined;
     case GZIP_REGEXP.test(acceptEncoding):
       return GZIP;
-    case BR_REGEXP.test(acceptEncoding):
-      return BR;
+    case BROTLI_REGEXP.test(acceptEncoding):
+      return BROTLI;
     default:
       return undefined;
   }
@@ -14,5 +21,5 @@ export function getAcceptedEncoding(acceptEncoding) {
 export const GZIP = "gzip";
 export const GZIP_REGEXP = /\bgzip\b/i;
 
-export const BR = "br";
-export const BR_REGEXP = /\bbr\b/i;
+export const BROTLI = "br";
+export const BROTLI_REGEXP = /\bbr\b/i;

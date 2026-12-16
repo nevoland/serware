@@ -1,0 +1,65 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`routes url > matches A 1`] = `
+"HTTP/1.1 200 OK
+Content-Length: 9
+Connection: keep-alive
+
+This is A"
+`;
+
+exports[`routes url > matches A through AA 1`] = `
+"HTTP/1.1 200 OK
+Content-Length: 9
+Connection: keep-alive
+
+This is A"
+`;
+
+exports[`routes url > matches A through C 1`] = `
+"HTTP/1.1 200 OK
+Content-Length: 9
+Connection: keep-alive
+
+This is A"
+`;
+
+exports[`routes url > matches AB 1`] = `
+"HTTP/1.1 200 OK
+Content-Length: 10
+Connection: keep-alive
+
+This is AB"
+`;
+
+exports[`routes url > matches B 1`] = `
+"HTTP/1.1 200 OK
+Content-Length: 9
+Connection: keep-alive
+
+This is B"
+`;
+
+exports[`routes url > matches C 1`] = `
+"HTTP/1.1 200 OK
+Content-Length: 9
+Connection: keep-alive
+
+This is C"
+`;
+
+exports[`routes url > matches C/D 1`] = `
+"HTTP/1.1 200 OK
+Content-Length: 11
+Connection: keep-alive
+
+This is C/D"
+`;
+
+exports[`routes url > matches nothing 1`] = `
+"HTTP/1.1 404 Not Found
+Content-Length: 0
+Connection: keep-alive
+
+"
+`;

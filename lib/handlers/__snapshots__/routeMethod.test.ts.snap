@@ -1,0 +1,33 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`routes method > matches GET 1`] = `
+"HTTP/1.1 200 OK
+Content-Length: 11
+Connection: keep-alive
+
+This is GET"
+`;
+
+exports[`routes method > matches POST 1`] = `
+"HTTP/1.1 200 OK
+Content-Length: 12
+Connection: keep-alive
+
+This is POST"
+`;
+
+exports[`routes method > matches PUT 1`] = `
+"HTTP/1.1 200 OK
+Content-Length: 11
+Connection: keep-alive
+
+This is PUT"
+`;
+
+exports[`routes method > matches not allowed 1`] = `
+"HTTP/1.1 405 Method Not Allowed
+Content-Length: 0
+Connection: keep-alive
+
+"
+`;

@@ -1,8 +1,15 @@
-import { GZIP, BR } from "./getAcceptedEncoding.ts";
+import type { Request } from "../types.ts";
+import { BROTLI, GZIP } from "./getAcceptedEncoding.ts";
 
-export function isCompressible(request) {
+/**
+ * Returns `true` if the `Accept-Encoding` header of the `request` lists a supported compression encoding.
+ *
+ * @param request The request.
+ * @returns `true` if the response can be compressed.
+ */
+export function isCompressible(request: Request) {
   const acceptEncoding = request.headers["accept-encoding"];
-  return REGEXP.test(acceptEncoding);
+  return acceptEncoding != null && REGEXP.test(acceptEncoding);
 }
 
-const REGEXP = new RegExp(`\\b(?:${GZIP}|${BR})\\b`, "i");
+const REGEXP = new RegExp(`\\b(?:${GZIP}|${BROTLI})\\b`, "i");

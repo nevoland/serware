@@ -1,8 +1,16 @@
-import { randomBytes } from "../tools/randomBytes.ts";
 import { getCookies } from "../tools/getCookies.ts";
-import { setCookie } from "../tools/setCookie.ts";
 import { getNow } from "../tools/getNow.ts";
+import { randomBytes } from "../tools/randomBytes.ts";
+import { setCookie } from "../tools/setCookie.ts";
+import type { Handler, SessionOptions } from "../types.ts";
 
+/**
+ * Loads the session that the key of the session cookie designates into `request.session`, or sets it to `null` if there is none.
+ * Once the next handlers have responded, it stores the session if it changed, under a new key if there is none or if `response.refreshSession` is `true`. Setting `request.session` to `null` deletes the session.
+ *
+ * @param options The options.
+ * @returns A handler.
+ */
 export function session({
   store,
   name = "session",
@@ -12,8 +20,8 @@ export function session({
   domain,
   path = "/",
   generateKey = defaultGenerateKey,
-}) {
-  return async function (request, next) {
+}: SessionOptions): Handler {
+  return async function session(request, next) {
     const cookies = getCookies(request);
     let key = cookies[name];
     const session = key ? await store.get(key) : null;
@@ -30,13 +38,13 @@ export function session({
       if (!key) {
         key = await generateKey();
         setCookie(response, name, key, {
+          domain,
+          expires: new Date(getNow() + maxAge),
           httpOnly: true,
           maxAge: (maxAge / 1000) | 0,
-          expires: new Date(getNow() + maxAge),
-          secure,
-          sameSite,
-          domain,
           path,
+          sameSite,
+          secure,
         });
       }
       if (response.refreshSession || request.session !== session) {
@@ -46,13 +54,13 @@ export function session({
     }
     if (key) {
       setCookie(response, name, "", {
+        domain,
+        expires: new Date(0),
         httpOnly: true,
         maxAge: 0,
-        expires: new Date(0),
-        secure,
-        sameSite,
-        domain,
         path,
+        sameSite,
+        secure,
       });
       await store.delete(key);
     }
