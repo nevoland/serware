@@ -1,0 +1,208 @@
+# Contributing
+
+This document describes how to set up, test and release this project, along with the structure and conventions that keep its code simple, readable and scalable.
+
+## Setup
+
+- `nvm install`
+- `cp .env.template .env.local`
+- `npm install`
+- Install the Oxc extension in your editor to format and fix files on save: the recommended extensions in VS Code, or [Oxc](https://zed.dev/extensions/oxc) in Zed
+
+`npm run dev` then serves the application, also meant to try out the library, on `http://localhost:5173`. It updates the page on each change, and restarts the server when a file of `src/server/` changes. The server mounts Serware handlers in Express with the `onUse` adapter, in [`src/server/middlewares/serware.ts`](src/server/middlewares/serware.ts): requests that no Serware route matches go to the next Express middleware, the development server of Vite, or the built application in production.
+
+## Project structure
+
+Each kind of export has its own folder, with one export per file, named after it: `lib/handlers/routeUrl.ts` exports the `routeUrl` function. A component file also exports the type of its properties: `src/client/components/Server.tsx` exports `Server` and `ServerProps`.
+
+The `adapters/`, `constants/`, `errors/`, `handlers/`, `responses/`, `tools/`, `types/` and `components/` folders each have a module with the same name next to them, such as `lib/tools.ts` for `lib/tools/`, which exports everything from their files. Other modules import from it, such as `import { Server } from "./components.js"`. [vite-plugin-module-list](https://github.com/davidbonnet/vite-plugin-module-list) generates these modules, as set up in `vite.config.ts`, each time Vite or Vitest runs, as with `npm run dev` or `npm test`, or with `npx vite-plugin-module-list`: commit them with the files they list, but do not edit them.
+
+- `lib/`: the library, published as the package
+  - `main.ts`: the entry point of the package, which exports everything from the modules of the folders below
+  - `adapters/`: functions that adapt Serware handlers to the `request` and `upgrade` events of a Node HTTP server (`onRequest`, `onUpgrade`) or to the middleware API of Express (`onUse`), along with the mock requests, responses and sockets that test handlers without a network connection
+  - `constants/`: constants, one per file
+  - `errors/`: errors, one per file, such as `HTTPError`, which `handleError` responds with
+  - `handlers/`: handlers, one per file, with their tests next to them
+  - `responses/`: functions that return the options of a response for `request.respond`, such as `withJson`, one per file
+  - `tools/`: functions, one per file, with their tests next to them
+  - `types/`: types, one per file
+  - `tests/fixtures/`: files that the tests read
+- `src/client/`: the application, built with Vite and published as the demo
+  - `main.tsx`: the entry point, which renders `App.tsx`
+  - `components/`: Preact components, one per file
+  - `tools/`: functions that only the application uses, one per file
+  - `dependencies.ts` and `dependencies/types.ts`: the Preact hooks, functions and types that components use, along with `clsx`, so that components import them from there rather than from `preact` or `clsx`
+  - `main.css`: the Tailwind style sheet. In development and tests, `#main.css` loads `main.dev.css` instead, where the `hover`, `focus`, `focus-within` and `active` variants also apply to elements with a `:hover`, `:focus`, `:focus-within` or `:active` class, to show these states without interacting
+- `src/server/`: the Express server, which Node runs without a build step
+  - `main.ts`: the entry point, which serves the application through the Vite development server, or the built application of `public/` in production
+  - `middlewares/`: Express middlewares, one per file, such as `serware.ts`, which mounts Serware handlers with the `onUse` adapter
+  - `logger.ts`: the Pino logger, with its production transport in `logger-transports/`
+  - `watch.js`: starts the server for `npm run dev`, and restarts it on each change
+- `src/public/`: files copied as they are into the built application
+- `doc/`: the API documentation, generated from the TSDoc comments of `lib/` by `npm run build:doc`
+
+`npm run build:lib` builds the library into `dist/`, as `npm install` does, without checking its types: `npm run lint` checks them, with `tsconfig.json` and with the `tsconfig.package.json` of the build, which rewrites the `.ts` extension of relative imports into `.js` in `dist/`. `npm run build:app` builds the application into `public/`. Neither folder is committed.
+
+To add another kind of export, create its folder and add a `moduleList` entry for it in `vite.config.ts`, with `type: true` in its `mode` for types. Export it from `lib/main.ts` if it belongs to the package.
+
+The application and its server import the library from the `#lib` alias, set in the `imports` of `package.json`:
+
+```ts
+import { combine } from "#lib";
+```
+
+Relative imports keep their extension, as Oxlint requires: `.ts` in `lib/`, which TypeScript rewrites into `.js` when it builds `dist/`, and in `src/server/`, which Node runs directly.
+
+## Naming conventions
+
+Variables, functions, components and types are named with whole words, such as `request` and `response` rather than `req` and `res`, apart from `props` and `id`. Oxlint also rejects names shorter than three characters, except a few such as `i` and `x`.
+
+The parts of a name come in this order:
+
+1. Action, for functions
+2. Entity
+3. Property of the entity (optional)
+4. Collection suffix: none for a single value, `List` for an array, `Map` for a record
+
+Examples:
+
+- `formatUserName`: `format` (action) + `User` (entity) + `Name` (property)
+- `USER_ROLE_LIST`: `USER` (entity) + `ROLE` (property) + `LIST` (suffix)
+
+The entity is always in singular, so that searching for it finds every related name, even for collections: `userList`, not `users`. The collection suffix applies to everything that holds or returns an array or a record (`Record<string, …>`): variables, constants, functions and types.
+
+### Files
+
+- A module is named exactly like what it exports, case included: `routeUrl.ts`, `Server.tsx`, `HTTPError.ts`.
+- A test file adds `.test` before the extension of the module it tests: `routeUrl.test.ts`.
+- Other files and folders, such as entry points and scripts, are in lowercase, with words separated by dashes: `main.ts`, `src/server/watch.js`, `src/server/logger-transports/`.
+
+### Components
+
+Component names are in PascalCase. They start with the entity they relate to, followed by parts from the most general to the most specific: `User`, `UserSelector`, `UserList`, `UserListCellName`.
+
+- A component that makes up another one starts with its name: `Table`, `TableRow`, `TableCell`.
+- The type of its properties is its name followed by `Props`: `ServerProps`.
+- Common parts:
+  - `List`: lists items, in a list or a table
+  - `Selector`: selects one or several items
+  - `Editor`: edits an entity
+  - `Card`: summarizes an entity
+  - `Name`: shows the name of an entity
+  - `Action`: triggers an action on an entity, such as deleting it
+  - `Dialog`: shows a component in a dialog, often an editor or an action
+
+### Component properties
+
+1. `value` holds the data that the component renders.
+2. Boolean properties have a plain name, such as `open` or `disabled`, without `is`, and default to `false`, so that `<Dialog open />` turns them on.
+3. Callbacks start with `on`, such as `onChange` or `onClose`: like events, they tell the parent component what happened.
+4. Properties that take a component start with an uppercase letter, such as `Icon`.
+
+### Functions
+
+Function names are in camelCase, and usually start with a verb followed by what they act on: `routeUrl`, `setCookie`. A function that converts a value into another is named after the value it returns, followed by `From` and the value it takes: `dateFromTimestamp`. Hooks start with `use`: `useDarkMode`.
+
+### Constants
+
+Constant names are in uppercase snake case: `USER_ROLE_LIST`, `USER_ROLE_LABEL_MAP`.
+
+### Types
+
+Type names follow the rules of component names: `Session`, `SessionOptions`, `Request`.
+
+### NPM scripts
+
+NPM scripts are named after what they do, followed by their target and variant when they have one, separated by colons: `build:lib`, `build:doc:save`, `lint:fix`. Those that run one kind of tests are named `test:<kind>`, such as `test:unit` and its `test:unit:coverage` variant. `npm test` runs them with `npm run`, along with `lint` and `format`, rather than repeating their commands.
+
+## Tests
+
+The "Checks" workflow runs `npm test` (lint, format check and unit tests with coverage) when a pull request is opened, on every push to it, and in the merge queue of `main`, on the pull request combined with `main` and the pull requests queued before it (see [Repository setup](#repository-setup)). A new push cancels the run still in progress for the same pull request. When the pull request only changes Markdown files, `doc/`, `.vscode/`, `.zed/`, workflows other than its own, or `typedoc.config.cjs` (listed in `.github/actions/changes/action.yml`), it passes at once without testing. To run it again, use "Re-run all jobs" on its run or in the pull request's Checks tab.
+
+### Unit tests
+
+Unit tests run with [Vitest](https://vitest.dev), set up in the `test` section of `vite.config.ts`. They share the plugins and the module resolution of the application, including the `#lib` alias, but run from the root of the repository (`--root=./`) instead of `src/client/`:
+
+- `npm run test:unit` runs them once.
+- `npm run dev:test` runs them on each change. It updates their snapshots, as the Vitest extension recommended for VS Code also does: review snapshot changes before committing them.
+
+A test file sits next to the module it tests, such as `lib/tools/matchUrl.test.ts`. Tests are declared with `test` at the root of the file: `describe` and `it` are not used, since the file already groups its tests, and each test name reads as a statement on its own, such as `test("matches url patterns", …)`.
+
+> [!IMPORTANT]
+> Unit tests run in Node and never simulate a browser: no `jsdom` or `happy-dom` environment, neither in the configuration nor through a `// @vitest-environment` comment. In test files, Oxlint rejects any environment comment, along with imports of `jsdom`, `happy-dom` and similar packages. A simulated DOM is incomplete and differs from real browsers. Keep the logic that does not need a browser in tools, where unit tests can cover it.
+
+### Coverage
+
+`npm run test:unit:coverage` measures the line, function, branch and statement coverage of `lib/` and `src/`, and fails when one falls below its threshold in `vite.config.ts`. When coverage improves, it raises those thresholds: commit them with your change. The goal is 80%. When a change has to lower coverage, such as user interface code that only browser tests can check, lower the thresholds in the same pull request.
+
+## Demo
+
+The application in `src/client` is published on GitHub Pages at `https://nevoland.github.io/serware/` on every push to `main`, or by running the "Publish demo" workflow manually. Each pull request run of the "Preview demo" workflow carries the built application as an artifact: the run summary gives its download link and the command to serve it locally. In the merge queue, it only checks that the application builds. It builds nothing for the pull requests that "Checks" does not test (see [Tests](#tests)).
+
+The published application is static and calls the server at the first address set among:
+
+- the `SERVER_URL` input of a manual run of "Publish demo"
+- the `SERVER_URL` repository variable
+- `http://localhost:8080`
+
+To serve it from a local server, allow its origin with `CORS_ORIGINS=https://nevoland.github.io npm start`, and add `http://localhost:3000` (comma-separated) for a preview served locally. Chrome asks for permission before a public page can reach `localhost`, and other browsers may block it.
+
+### Build and run
+
+After the [setup](#setup):
+
+- `npm run build:app`
+- OPTIONAL: `export ENV_PATH=path/to/extra/dot_env/file`
+- `npm start`
+
+### Options
+
+List all environment variables used by the application:
+
+- `CORS_ORIGINS`: Comma-separated origins allowed to call the server from another origin, for example `https://nevoland.github.io`. Unset by default, which allows the same origin only.
+- `ENV_PATH`: Path to an optional environment file.
+- `LOG_LEVEL`: One of the [supported levels](https://github.com/pinojs/pino/blob/main/docs/api.md#loggerlevels-object) or `"silent"` to disable logging.
+- `SERVER_URL`: Address of the server called by the application, without trailing slash, read when building the application or starting the development server. Empty by default, which calls the same origin.
+
+## Automatic release
+
+Each pull request merged into `main`, or into a maintenance branch such as `1.x` or `1.2.x`, publishes a new version of the package with [Release from pull request](https://github.com/nevoland/action-release-from-pull-request):
+
+- The pull request title, such as `feat: Add a feature`, sets the version bump: `feat` releases a minor version, `fix` and `perf` a patch version, and `!` after the type (`feat!:`) a major version. Other types, such as `docs` or `chore`, release nothing.
+- The `# Release notes` section of the pull request description becomes the notes of the GitHub release, on the `vX.Y.Z` tag of the version. Writing `BREAKING CHANGE` in it releases a major version.
+- The "Check release" workflow checks the title and release notes of each pull request, and shows in its summary whether merging releases a major, minor or patch version. In the merge queue, it passes without checking them again. The "Publish release" workflow releases on each push: it builds and publishes the package, and runs no tests, since the merge queue of `main`, or the up-to-date requirement of maintenance branches, tested each commit as it lands (see [Repository setup](#repository-setup)).
+- Each release bumps the highest `vX.Y.Z` tag reachable from its commit. Once `npm run setup:github` has run, only admins and the `nevoland` app can create, move or delete `v*` tags, so "Publish release" creates them with the app's token.
+
+The [package.json](./package.json) stays at version `0.0.0` and flagged `private`. The workflow sets the version and removes the `private` flag at release time only, so the package is never mistakenly published by hand. Releases need a one-time setup: see [Repository setup](#repository-setup).
+
+To fix an older version, have an admin create a maintenance branch from its tag (`git switch --create 1.x v1.4.2`, then push it), and open pull requests against it: the `maintenance` and `reviews` rulesets cover `X.x` and `X.Y.x` branches, which only admins can create or delete. A pull request into such a branch merges only when it is up to date with it: use "Update branch" when it falls behind. Its versions are published with the `release-1.x` dist-tag, so `latest` keeps pointing to the newest version. To release from other branches, such as prerelease ones, add them to both release workflows and to `maintenance.json` and `reviews.json` in `.github/rulesets`, then run `npm run setup:github` again.
+
+## Dependencies
+
+Dependabot looks every week for versions released at least 3 days earlier (its default), and opens pull requests: for npm, one with every minor and patch update and one per major update; for GitHub Actions, one with every update. Security updates skip the wait. The "Update Node" workflow checks every day for a newer Node long-term support release, and opens a pull request that moves `.nvmrc` to it, along with `@types/node` when the major changes. Their titles release nothing, and they join the merge queue on their own once the required checks pass, without the approval that other pull requests need.
+
+- To skip an update, close its pull request: Dependabot skips that version, and "Update Node" waits for the next release. Closing a grouped pull request skips nothing: comment `@dependabot ignore <dependency>` on it instead, optionally followed by `major version`, `minor version` or `patch version`.
+- To take an update over, push to its pull request: it still merges on its own once the checks pass, without approval.
+- To retry an update, use "Re-run failed jobs" on its failed run, or comment `@dependabot recreate` on a Dependabot pull request.
+
+Nobody gets notified when the checks of an automated pull request fail, since a bot started them: look at the open pull requests now and then, as Dependabot also pauses itself when its pull requests stay untouched for 90 days. The actions that only "Publish demo" uses are not tried before their update merges: if one breaks, "Publish demo" fails on `main` and the previous demo stays online.
+
+Nothing merges on its own until the `nevoland` GitHub App exists (see [Repository setup](#repository-setup)) and `npm run setup:github` has run. The `nevoland` app can write code and workflow files in every repository it is installed on, and, in those whose rulesets let it bypass them, merge without approval and create, move or delete `v*` tags. Every repository's workflows in the `nevoland` organization can read the app's private key, so anyone who can push a workflow to one of them can do the same.
+
+## Repository setup
+
+Run `npm run setup:github`, as a repository admin, once and after each change to the JSON files of `.github`. It runs [setup-github](https://github.com/nevoland/setup-github), which makes the repository match them: it prints each change, skips what already matches, and deletes the rulesets that have no file in `.github/rulesets`, including those added on github.com. It uses the token of the [GitHub CLI](https://cli.github.com), unless `GH_TOKEN` or `GITHUB_TOKEN` is set (see [Access](https://github.com/nevoland/setup-github#access)).
+
+`.github/rulesets` holds four rulesets, which admins can bypass. The `main` ruleset covers the default branch, the `maintenance` ruleset the maintenance branches, and the `reviews` ruleset both. `main` and `maintenance` require the "Lint and unit tests", "Artifact" and "Title and release notes" checks from GitHub Actions only: their `integration_id`, 15368, is the identifier of the GitHub Actions app, so change it if a check moves to another service. They also block force pushes, and let only admins create or delete these branches. Since "Publish release" runs no tests, they make sure that each commit was tested as it lands (see [Automatic release](#automatic-release)):
+
+- `main` requires a merge queue. "Merge when ready" adds an approved pull request to it, and the queue squash merges it once the required checks pass on the pull request combined with `main` and the pull requests queued before it, up to five at a time. The workflows behind these checks also run on `merge_group` events for this, and a check that reports nothing within 60 minutes counts as failed. GitHub offers merge queues to public repositories owned by an organization, such as this one.
+- `maintenance` requires pull requests to be up to date with their branch instead, since GitHub refuses a merge queue in a ruleset whose branch names have wildcards.
+
+The `reviews` ruleset requires a pull request, squash merged once one reviewer approves it and its conversations are resolved. It exempts the `nevoland` GitHub App so that the updates the app merges skip the approval (see [Dependencies](#dependencies)): with an `always` bypass, auto-merge would still wait for the approval, and the checks stay in `main` and `maintenance` since an exemption covers a whole ruleset. The `tags` ruleset lets only admins and the app create, move or delete `v*` tags, which "Publish release" creates with the app's token (see [Automatic release](#automatic-release)): the app bypasses it with `always` rather than `exempt`, so that each bypass leaves an audit entry. The `reviews` and `tags` rulesets name the app by its slug (`"actor_slug": "{owner}"`) rather than by its identifier, which differs per owner.
+
+`.github/repository-settings.json` sets squash merges only, merged branches deleted, auto-merge, GitHub Pages, Dependabot security updates and a read-only default workflow token (declare `permissions:` in new workflows). The `nevoland` GitHub App comes from `setup-github --bots`, run in the repository that keeps the bot files of the `nevoland` organization (see [Bots](https://github.com/nevoland/setup-github#bots)): until it exists, `npm run setup:github` stops, since the `reviews` and `tags` rulesets name it.
+
+To enable [releases](#automatic-release), once:
+
+- Set the `PACKAGE_REGISTRY` repository variable to `https://registry.npmjs.org`.
+- Either [add this repository's `release-publish.yml` workflow as a trusted publisher](https://docs.npmjs.com/trusted-publishers) of the `serware` package on npm, or set the `NPM_TOKEN` repository secret to an npm automation token.
