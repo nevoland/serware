@@ -142,26 +142,21 @@ The application in `src/client` is published on GitHub Pages at `https://nevolan
 The published application is static and calls the server at the first address set among:
 
 - the `SERVER_URL` input of a manual run of "Publish demo"
-- the `SERVER_URL` repository variable
+- the `SERVER_URL` [repository variable](README.md#repository-variables)
 - `http://localhost:8080`
 
 To serve it from a local server, allow its origin with `CORS_ORIGINS=https://nevoland.github.io npm start`, and add `http://localhost:3000` (comma-separated) for a preview served locally. Chrome asks for permission before a public page can reach `localhost`, and other browsers may block it.
 
 ### Build and run
 
-After the [setup](#setup):
-
-- `npm run build:app`
-- OPTIONAL: `export ENV_PATH=path/to/extra/dot_env/file`
-- `npm start`
-
-### Options
-
-List all environment variables used by the application:
+After the [setup](#setup), build the application with `npm run build:app`, then serve it with `npm start`, which reads each of these environment variables from the environment, else from the file at `ENV_PATH`, else from `.env`:
 
 - `CORS_ORIGINS`: Comma-separated origins allowed to call the server from another origin, for example `https://nevoland.github.io`. Unset by default, which allows the same origin only.
 - `ENV_PATH`: Path to an optional environment file.
-- `LOG_LEVEL`: One of the [supported levels](https://github.com/pinojs/pino/blob/main/docs/api.md#loggerlevels-object) or `"silent"` to disable logging.
+- `HOSTNAME`: Address that the server listens on. Empty by default, which listens on every address.
+- `LOG_LEVEL`: One of the [supported levels](https://github.com/pinojs/pino/blob/main/docs/api.md#loggerlevels-object), or `silent` to disable logging. `info` by default.
+- `NODE_ENV`: `production` in `.env`, to serve the built application of `public/`. Any other value serves the application from its sources through Vite, with hot module reload and pretty-printed logs, as `npm run dev` does.
+- `PORT`: Port that the server listens on, `8080` in `.env`.
 - `SERVER_URL`: Address of the server called by the application, without trailing slash, read when building the application or starting the development server. Empty by default, which calls the same origin.
 
 ## Automatic release
@@ -204,5 +199,5 @@ The `reviews` ruleset requires a pull request, squash merged once one reviewer a
 
 To enable [releases](#automatic-release), once:
 
-- Set the `PACKAGE_REGISTRY` repository variable to `https://registry.npmjs.org`.
+- Add the `PACKAGE_REGISTRY` [repository variable](README.md#repository-variables) to `.github/repository-settings.json`, then run `npm run setup:github`.
 - Either [add this repository's `release-publish.yml` workflow as a trusted publisher](https://docs.npmjs.com/trusted-publishers) of the `serware` package on npm, or set the `NPM_TOKEN` repository secret to an npm automation token.
