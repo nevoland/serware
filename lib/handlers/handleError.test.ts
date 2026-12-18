@@ -41,6 +41,14 @@ test("returns error by default", async () => {
   expect(await response.toString()).toMatchSnapshot();
 });
 
+test("sets the headers of the error", async () => {
+  const handler = combine(handleError(), () => {
+    throw new HTTPError(405, undefined, { Allow: "GET, HEAD" });
+  });
+  const response = await ask(handler);
+  expect(await response.toString()).toMatchSnapshot();
+});
+
 test("writes content length of buffer body", async () => {
   const handler = combine(
     handleError({

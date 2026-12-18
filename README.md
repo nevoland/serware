@@ -8,6 +8,7 @@
 - Minimal abstraction over the native HTTP library
 - Composable asynchronous handlers
 - Simple URL and method-based routers
+- File-system router, whose matching also runs in browsers
 - Store-agnostic session handler
 - File handlers and compression support
 - Modern and flexible body parser
@@ -34,6 +35,57 @@ npm install serware
 ## Documentation
 
 Documentation is generated [here](doc/README.md).
+
+## File-system routing
+
+[`routeFolder`](doc/functions/routeFolder.md) routes the requests to the modules of a folder: folders give the URL path, files named after HTTP methods answer the requests, and the `_middleware`, `_error` and `_404` files apply to their folder and its subfolders. Each module default-exports a handler.
+
+```text
+routes/
+├── _middleware.ts        # Runs on all routes
+├── _error.ts             # Answers what the routes throw, with handleError
+├── health/
+│   └── GET.ts            # GET /health
+└── api/
+    └── users/
+        └── [id]/
+            ├── GET.ts    # GET /api/users/42, with request.params.id
+            └── PUT.ts    # PUT /api/users/42
+```
+
+List the folder with [`vite-plugin-module-list`](https://www.npmjs.com/package/vite-plugin-module-list), in `vite.config.ts`:
+
+```ts
+moduleList({
+  mode: { dynamic: true, extension: true, language: "ts" },
+  outputPath: resolve("src/server/routes.ts"),
+  recursive: true,
+  rootPath: resolve("src/server/routes"),
+}),
+```
+
+Then route the requests with the list:
+
+```ts
+import {
+  combine,
+  routeFolder,
+  writeBody,
+  writeContentLength,
+  writeHeaders,
+} from "serware";
+
+import routeList from "./routes.ts";
+
+export const handler = combine(
+  writeBody,
+  writeHeaders,
+  writeContentLength,
+  routeFolder(routeList, { prefix: "routes/" }),
+);
+```
+
+The documentation of `routeFolder` describes the other names, such as groups, optional parameters and catch-alls, and what runs on errors, on paths that no route covers, and on methods that a route lacks. The functions that build and match the routes, such as [`createRouteTree`](doc/functions/createRouteTree.md) and [`matchRoute`](doc/functions/matchRoute.md), import nothing from Node: `serware/routing` exports them for browsers, where a path leads to a page module.
 
 ## Setup
 
@@ -84,7 +136,7 @@ Import exported library items from the `"#lib"` alias, for example in the server
 import { combine } from "#lib";
 ```
 
-The server in `src/server` mounts Serware handlers in Express with the `onUse` adapter, in [`src/server/middlewares/serware.ts`](src/server/middlewares/serware.ts). Requests that no Serware route matches go to the next Express middleware: the development server of Vite, or the built application in production.
+The server in `src/server` mounts Serware handlers in Express with the `onUse` adapter, in [`src/server/middlewares/serware.ts`](src/server/middlewares/serware.ts). Its routes are the modules of `src/server/routes`, which `vite-plugin-module-list` lists in `src/server/routes.ts` whenever Vite starts, and when a route file is added or removed during development. Requests that no Serware route matches go to the next Express middleware: the development server of Vite, or the built application in production.
 
 ### Build the library
 

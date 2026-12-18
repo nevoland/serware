@@ -10,6 +10,20 @@ export default defineConfig({
   },
   overrides: [
     {
+      // The routing functions also run in browsers, through `serware/routing`
+      files: ["lib/routing.ts", "lib/tools/*Route*.ts", "lib/types/*Route*.ts"],
+      rules: {
+        "import/no-nodejs-modules": "error",
+      },
+    },
+    {
+      // Written by `vite-plugin-module-list`
+      files: ["src/server/routes.ts"],
+      rules: {
+        "sort-keys": "off",
+      },
+    },
+    {
       files: ["**/*.test.ts", "**/*.test.tsx"],
       plugins: ["vitest"],
       rules: {

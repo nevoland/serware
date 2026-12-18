@@ -1,0 +1,179 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`answers 400 to a segment that is not valid percent-encoding 1`] = `
+"HTTP/1.1 400 Bad Request
+Content-Length: 11
+Connection: keep-alive
+
+Bad Request"
+`;
+
+exports[`answers 405 with the methods of the route, and HEAD with the GET file > DELETE 1`] = `
+"HTTP/1.1 405 Method Not Allowed
+Allow: GET, HEAD, PUT
+Content-Length: 18
+Connection: keep-alive
+
+Method Not Allowed"
+`;
+
+exports[`hands the paths that no route covers to the next handler untouched 1`] = `
+"HTTP/1.1 404 Not Found
+Content-Type: text/plain
+Content-Length: 21
+Connection: keep-alive
+
+Next: /nope undefined"
+`;
+
+exports[`hands what an error handler throws to the next one up > nearest error handler 1`] = `
+"HTTP/1.1 404 Not Found
+Content-Type: application/json
+Content-Length: 21
+Connection: keep-alive
+
+{"error":"Not found"}"
+`;
+
+exports[`hands what an error handler throws to the next one up > next error handler up 1`] = `
+"HTTP/1.1 500 Internal Server Error
+Content-Length: 4
+Connection: keep-alive
+
+Boom"
+`;
+
+exports[`only routes the files named after methods and the special files 1`] = `
+"HTTP/1.1 200 OK
+Content-Type: text/plain
+Content-Length: 3
+Connection: keep-alive
+
+API"
+`;
+
+exports[`restores the URL path and the parameters before calling the next handler, under routeUrl > handed over 1`] = `
+"HTTP/1.1 404 Not Found
+Content-Type: text/plain
+Content-Length: 29
+Connection: keep-alive
+
+Next: /api/users/42 undefined"
+`;
+
+exports[`restores the URL path and the parameters before calling the next handler, under routeUrl > routed 1`] = `
+"HTTP/1.1 200 OK
+Content-Type: application/json
+Content-Length: 27
+Connection: keep-alive
+
+{"params":{},"pathname":""}"
+`;
+
+exports[`routes the files of the groups of a folder > DELETE 1`] = `
+"HTTP/1.1 405 Method Not Allowed
+Allow: GET, HEAD, POST
+Content-Length: 18
+Connection: keep-alive
+
+Method Not Allowed"
+`;
+
+exports[`routes the files of the groups of a folder > GET 1`] = `
+"HTTP/1.1 200 OK
+Content-Type: text/plain
+Content-Length: 5
+Connection: keep-alive
+
+Posts"
+`;
+
+exports[`routes the files of the groups of a folder > POST 1`] = `
+"HTTP/1.1 200 OK
+Content-Type: text/plain
+Content-Length: 6
+Connection: keep-alive
+
+Posted"
+`;
+
+exports[`runs the middlewares of the folders of a file, root first > about 1`] = `
+"HTTP/1.1 200 OK
+Content-Type: application/json
+Content-Length: 27
+Connection: keep-alive
+
+{"params":{},"pathname":""}"
+`;
+
+exports[`runs the middlewares of the folders of a file, root first > user 1`] = `
+"HTTP/1.1 200 OK
+Content-Type: application/json
+Content-Length: 36
+Connection: keep-alive
+
+{"params":{"id":"42"},"pathname":""}"
+`;
+
+exports[`runs the nearest not-found handler after the middlewares of the deepest folder > API 1`] = `
+"HTTP/1.1 404 Not Found
+Content-Type: application/json
+Content-Length: 21
+Connection: keep-alive
+
+{"error":"Not found"}"
+`;
+
+exports[`runs the nearest not-found handler after the middlewares of the deepest folder > document 1`] = `
+"HTTP/1.1 404 Not Found
+Content-Type: text/plain
+Content-Length: 16
+Connection: keep-alive
+
+No such document"
+`;
+
+exports[`runs the nearest not-found handler after the middlewares of the deepest folder > root 1`] = `
+"HTTP/1.1 404 Not Found
+Content-Length: 9
+Connection: keep-alive
+
+Not Found"
+`;
+
+exports[`serves the files that a catch-all covers with exposeFolder > encoded file name 1`] = `
+"HTTP/1.1 200 OK
+Cache-Control: no-store
+Content-Type: text/plain
+Content-Length: 19
+Connection: keep-alive
+
+This is an example."
+`;
+
+exports[`serves the files that a catch-all covers with exposeFolder > file 1`] = `
+"HTTP/1.1 200 OK
+Cache-Control: no-store
+Content-Type: application/json
+Content-Length: 105
+Connection: keep-alive
+
+{
+  "number": 1,
+  "string": "value",
+  "boolean": true,
+  "null": null,
+  "array": [],
+  "object": {}
+}
+"
+`;
+
+exports[`serves the files that a catch-all covers with exposeFolder > missing file 1`] = `
+"HTTP/1.1 404 Not Found
+Content-Type: text/plain
+Content-Length: 34
+Connection: keep-alive
+
+Next: /files/missing.txt undefined"
+`;

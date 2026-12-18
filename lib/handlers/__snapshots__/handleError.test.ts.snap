@@ -24,6 +24,15 @@ Connection: keep-alive
 Not Found"
 `;
 
+exports[`sets the headers of the error 1`] = `
+"HTTP/1.1 405 Method Not Allowed
+Allow: GET, HEAD
+Content-Length: 18
+Connection: keep-alive
+
+Method Not Allowed"
+`;
+
 exports[`writes content length of buffer body 1`] = `
 "HTTP/1.1 500 Internal Server Error
 Content-Length: 13

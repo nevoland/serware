@@ -5,6 +5,8 @@ import tailwindcss from "@tailwindcss/vite";
 import { defaultClientConditions, defineConfig } from "vite";
 import moduleList from "vite-plugin-module-list";
 
+import formatOptions from "./oxfmt.config.ts";
+
 export default defineConfig(({ mode }) => ({
   base: "/",
   build: {
@@ -83,6 +85,18 @@ export default defineConfig(({ mode }) => ({
       },
       outputPath: resolve("lib/types.ts"),
       rootPath: resolve("lib/types"),
+    }),
+    moduleList({
+      // Formats the list like the rest of the project
+      formatOptions,
+      mode: {
+        dynamic: true,
+        extension: true,
+        language: "ts",
+      },
+      outputPath: resolve("src/server/routes.ts"),
+      recursive: true,
+      rootPath: resolve("src/server/routes"),
     }),
     moduleList({
       mode: {

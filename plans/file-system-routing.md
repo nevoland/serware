@@ -2,7 +2,7 @@
 
 Plan for a serware handler that routes requests to the modules of a folder. Folders give the URL path, files named after HTTP methods answer the requests, and special files (`_middleware`, `_error`, `_404`) apply to their folder and its subfolders. The matching logic is shared with the frontend, where paths lead to page modules that default-export a component.
 
-Status: proposal, nothing is implemented yet. The [decisions](#decisions) are settled.
+Status: implemented in serware, while the URL specifier option of `vite-plugin-module-list` waits for its release, and the frontend adapter for its own package. The [decisions](#decisions) are settled.
 
 ## Overview
 
@@ -172,8 +172,8 @@ With other files:
 type RouteMatch =
   | { status: 200; file: RouteFile; paramMap: RouteParamMap } // The file that answers
   | {
-      status: 404 | 405;
-      folderList: readonly RouteFolder[]; // 405: the folders of the route, the one that owns the path first; 404: the deepest folders that the path reaches, without those that hold another one
+      status: 400 | 404 | 405;
+      folderList: readonly RouteFolder[]; // 405: the folders of the route, the one that owns the path first; 404: the deepest folders that the path reaches, without those that hold another one; 400: the root folder
       paramMap: RouteParamMap;
     };
 
