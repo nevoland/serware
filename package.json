@@ -2,7 +2,7 @@
   "name": "serware",
   "private": true,
   "version": "0.0.0",
-  "description": "Basic server middleware for JavaScript engines.",
+  "description": "🔋 Basic server middleware for JavaScript engines.",
   "type": "module",
   "main": "./dist/main.js",
   "exports": {
