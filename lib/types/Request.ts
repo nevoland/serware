@@ -3,6 +3,7 @@ import type { Duplex } from "stream";
 import type { URL } from "url";
 
 import type { Respond } from "./Respond.ts";
+import type { RouteParamMap } from "./RouteParamMap.ts";
 import type { Session } from "./Session.ts";
 
 /**
@@ -37,7 +38,11 @@ export interface Request extends IncomingMessage {
    */
   method: string;
   /**
-   * Part of the URL path that remains to be routed. Set by `setHref`, then shortened by `routeUrl` and `matchUrl` for the handler of the matched route.
+   * Decoded values of the parameters of the route that `routeFolder` matched, by parameter name: a list of segments for a catch-all. Set by `routeFolder`.
+   */
+  params?: RouteParamMap;
+  /**
+   * Part of the URL path that remains to be routed. Set by `setHref`, then shortened by `routeUrl` and `matchUrl` for the handler of the matched route, and set by `routeFolder` to the part that a catch-all covers.
    */
   pathname?: string;
   /**

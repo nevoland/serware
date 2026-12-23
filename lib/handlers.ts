@@ -6,6 +6,7 @@ export { exact } from "./handlers/exact.ts";
 export { exposeFolder } from "./handlers/exposeFolder.ts";
 export { handleError } from "./handlers/handleError.ts";
 export { log } from "./handlers/log.ts";
+export { routeFolder } from "./handlers/routeFolder.ts";
 export { routeMethod } from "./handlers/routeMethod.ts";
 export { routeUrl } from "./handlers/routeUrl.ts";
 export { session } from "./handlers/session.ts";

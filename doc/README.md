@@ -1,48 +1,116 @@
-foundation
+**serware**
 
-# foundation
+***
 
-## Table of contents
+# serware
 
-### Type Aliases
+## Classes
 
-- [Any](README.md#any)
+- [HTTPError](classes/HTTPError.md)
+- [MockRequest](classes/MockRequest.md)
+- [MockResponse](classes/MockResponse.md)
+- [MockSocket](classes/MockSocket.md)
 
-### Functions
+## Interfaces
 
-- [add](README.md#add)
+- [Request](interfaces/Request.md)
+- [Response](interfaces/Response.md)
 
 ## Type Aliases
 
-### Any
+- [AskOptions](type-aliases/AskOptions.md)
+- [Body](type-aliases/Body.md)
+- [CacheEntry](type-aliases/CacheEntry.md)
+- [CacheOptions](type-aliases/CacheOptions.md)
+- [ConnectMiddleware](type-aliases/ConnectMiddleware.md)
+- [CreateRouteTreeOptions](type-aliases/CreateRouteTreeOptions.md)
+- [ExposeFolderOptions](type-aliases/ExposeFolderOptions.md)
+- [HandleErrorOptions](type-aliases/HandleErrorOptions.md)
+- [Handler](type-aliases/Handler.md)
+- [HeaderMap](type-aliases/HeaderMap.md)
+- [HeaderValue](type-aliases/HeaderValue.md)
+- [LogOptions](type-aliases/LogOptions.md)
+- [MockRequestOptions](type-aliases/MockRequestOptions.md)
+- [NextHandler](type-aliases/NextHandler.md)
+- [ReloadOptions](type-aliases/ReloadOptions.md)
+- [Respond](type-aliases/Respond.md)
+- [RespondOptions](type-aliases/RespondOptions.md)
+- [RouteEntry](type-aliases/RouteEntry.md)
+- [RouteFile](type-aliases/RouteFile.md)
+- [RouteFolder](type-aliases/RouteFolder.md)
+- [RouteFolderOptions](type-aliases/RouteFolderOptions.md)
+- [RouteMatch](type-aliases/RouteMatch.md)
+- [RouteNode](type-aliases/RouteNode.md)
+- [RouteParamMap](type-aliases/RouteParamMap.md)
+- [Session](type-aliases/Session.md)
+- [SessionOptions](type-aliases/SessionOptions.md)
+- [Store](type-aliases/Store.md)
 
-Ƭ **Any**: `boolean` \| `string` \| `number` \| `object` \| `symbol` \| ``null`` \| `undefined` \| `any`[] \| (...`args`: `any`[]) => `any`
+## Variables
 
-#### Defined in
-
-[types.ts:1](https://github.com/nevoland/foundation/blob/4f05eb8/lib/types.ts#L1)
+- [COMPRESSIBLE\_CONTENT\_TYPES](variables/COMPRESSIBLE_CONTENT_TYPES.md)
+- [getNow](variables/getNow.md)
+- [randomBytes](variables/randomBytes.md)
+- [STATUS\_CODES](variables/STATUS_CODES.md)
 
 ## Functions
 
-### add
-
-▸ **add**(`a`, `b`): `number`
-
-Returns the sum of the two provided numbers.
-
-#### Parameters
-
-| Name | Type | Description |
-| :------ | :------ | :------ |
-| `a` | `number` | First number umber. |
-| `b` | `number` | Other number. |
-
-#### Returns
-
-`number`
-
-The sum of both numbers.
-
-#### Defined in
-
-[tools/add.ts:8](https://github.com/nevoland/foundation/blob/4f05eb8/lib/tools/add.ts#L8)
+- [ask](functions/ask.md)
+- [branch](functions/branch.md)
+- [cache](functions/cache.md)
+- [clearSession](functions/clearSession.md)
+- [combine](functions/combine.md)
+- [createRouteTree](functions/createRouteTree.md)
+- [decompress](functions/decompress.md)
+- [errorHandlerFromRouteFile](functions/errorHandlerFromRouteFile.md)
+- [errorHandlerFromRouteFolder](functions/errorHandlerFromRouteFolder.md)
+- [exact](functions/exact.md)
+- [exposeFolder](functions/exposeFolder.md)
+- [getAcceptedEncoding](functions/getAcceptedEncoding.md)
+- [getAcceptedEncodingList](functions/getAcceptedEncodingList.md)
+- [getCookies](functions/getCookies.md)
+- [getSessionValue](functions/getSessionValue.md)
+- [handleError](functions/handleError.md)
+- [isChildPath](functions/isChildPath.md)
+- [isCompressible](functions/isCompressible.md)
+- [isStream](functions/isStream.md)
+- [keyTransform](functions/keyTransform.md)
+- [log](functions/log.md)
+- [matchRoute](functions/matchRoute.md)
+- [matchUrl](functions/matchUrl.md)
+- [methodListFromRouteFolder](functions/methodListFromRouteFolder.md)
+- [middlewareListFromRouteFile](functions/middlewareListFromRouteFile.md)
+- [middlewareListFromRouteFolder](functions/middlewareListFromRouteFolder.md)
+- [notFoundHandlerFromRouteFolder](functions/notFoundHandlerFromRouteFolder.md)
+- [onRequest](functions/onRequest.md)
+- [onUpgrade](functions/onUpgrade.md)
+- [onUse](functions/onUse.md)
+- [parseBody](functions/parseBody.md)
+- [parseBodyJson](functions/parseBodyJson.md)
+- [parseNumber](functions/parseNumber.md)
+- [pipe](functions/pipe.md)
+- [reload](functions/reload.md)
+- [respond](functions/respond.md)
+- [routeFolder](functions/routeFolder.md)
+- [routeMethod](functions/routeMethod.md)
+- [routeUrl](functions/routeUrl.md)
+- [session](functions/session.md)
+- [sessionStoreMap](functions/sessionStoreMap.md)
+- [setCookie](functions/setCookie.md)
+- [setHref](functions/setHref.md)
+- [setSessionValue](functions/setSessionValue.md)
+- [stop](functions/stop.md)
+- [toObject](functions/toObject.md)
+- [toReadableStream](functions/toReadableStream.md)
+- [toString](functions/toString.md)
+- [use](functions/use.md)
+- [withContentType](functions/withContentType.md)
+- [withHtml](functions/withHtml.md)
+- [withJson](functions/withJson.md)
+- [withText](functions/withText.md)
+- [writeBody](functions/writeBody.md)
+- [writeCompressibleBody](functions/writeCompressibleBody.md)
+- [writeContentEncoding](functions/writeContentEncoding.md)
+- [writeContentLength](functions/writeContentLength.md)
+- [writeCookies](functions/writeCookies.md)
+- [writeHeaders](functions/writeHeaders.md)

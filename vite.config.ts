@@ -6,6 +6,8 @@ import tailwindcss from "@tailwindcss/vite";
 import { defaultClientConditions, defineConfig } from "vite";
 import moduleList from "vite-plugin-module-list";
 
+import formatOptions from "./oxfmt.config.ts";
+
 export default defineConfig(({ mode }) => ({
   base: "/",
   build: {
@@ -86,6 +88,18 @@ export default defineConfig(({ mode }) => ({
       rootPath: resolve("lib/types"),
     }),
     moduleList({
+      // Formats the list like the rest of the project
+      formatOptions,
+      mode: {
+        dynamic: true,
+        extension: true,
+        language: "ts",
+      },
+      outputPath: resolve("src/server/routes.ts"),
+      recursive: true,
+      rootPath: resolve("src/server/routes"),
+    }),
+    moduleList({
       mode: {
         extension: "js",
         language: "ts",
@@ -116,10 +130,10 @@ export default defineConfig(({ mode }) => ({
       thresholds: {
         // Raised by `npm test` whenever coverage improves, toward a goal of 80%
         autoUpdate: true,
-        branches: 47.3,
-        functions: 46.35,
-        lines: 51.07,
-        statements: 51.37,
+        branches: 63.04,
+        functions: 62.72,
+        lines: 64.33,
+        statements: 64.63,
       },
     },
   },
