@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import { resolve } from "node:path";
 
 import preact from "@preact/preset-vite";
@@ -122,4 +123,18 @@ export default defineConfig(({ mode }) => ({
     conditions: [...defaultClientConditions, mode],
   },
   root: "src/client",
+  test: {
+    coverage: {
+      include: ["{lib,src}/**/*.{js,ts,tsx}"],
+      reporter: ["text"],
+      thresholds: {
+        // Raised by `npm test` whenever coverage improves, toward a goal of 80%
+        autoUpdate: true,
+        branches: 47.3,
+        functions: 46.35,
+        lines: 51.07,
+        statements: 51.37,
+      },
+    },
+  },
 }));

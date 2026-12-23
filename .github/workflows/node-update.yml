@@ -2,7 +2,6 @@ name: Update Node
 
 on:
   schedule:
-    # Off the hour, when GitHub delays or drops scheduled runs
     - cron: "17 5 * * *"
   workflow_dispatch:
 
@@ -15,7 +14,6 @@ concurrency:
 jobs:
   update:
     name: Node version
-    # Waits for `npm run setup:github`, which creates the bot
     if: vars.BOT_CLIENT_ID != ''
     runs-on: ubuntu-latest
     steps:

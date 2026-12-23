@@ -8,6 +8,7 @@ export default defineConfig({
     ".zed/",
     "dist/",
     "doc/",
+    "lib/tests/fixtures/",
     "node_modules/",
     "public/",
     "vite/",

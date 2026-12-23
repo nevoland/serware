@@ -2,7 +2,7 @@
   "name": "serware",
   "private": true,
   "version": "0.0.0",
-  "description": "Basic server middleware for JavaScript engines.",
+  "description": "🔋 Basic server middleware for JavaScript engines.",
   "type": "module",
   "main": "./dist/main.js",
   "exports": {
@@ -52,17 +52,19 @@
     "dev": "node src/server/watch.js",
     "start": "node --env-file-if-exists=.env --env-file-if-exists=${ENV_PATH:-.env} src/server/main.ts",
     "dev:test": "vitest --update --root=./",
-    "test": "npm run lint && npm run format && vitest run --root=./",
-    "build:lib": "rm -rf dist; tsc --project tsconfig.package.json",
+    "test": "npm run lint && npm run format && npm run test:unit:coverage",
+    "test:unit": "vitest run --root=./",
+    "test:unit:coverage": "vitest run --root=./ --coverage",
+    "build:lib": "rm -rf dist; tsc --noCheck --project tsconfig.package.json",
     "build:doc": "npm exec --yes --package=typescript@5.9.2 --package=typedoc@0.28.20 --package=typedoc-plugin-markdown@4.12.0 -- typedoc",
     "build:doc:save": "npm run build:doc && git add -A && git commit -a -m 'Update doc'",
     "build:app": "vite build",
     "prepare": "npm run build:lib",
     "format": "oxfmt --check",
     "format:fix": "oxfmt",
-    "lint": "oxlint && tsc --noEmit --project tsconfig.json",
+    "lint": "oxlint && tsc --noEmit --project tsconfig.json && tsc --noEmit --project tsconfig.package.json",
     "lint:fix": "oxlint --fix && oxfmt",
-    "setup:github": "node scripts/setup-github.ts"
+    "setup:github": "setup-github"
   },
   "publishConfig": {
     "access": "public"
@@ -76,6 +78,7 @@
     "@types/lodash-es": "^4.17.12",
     "@types/mime-types": "^3.0.1",
     "@types/node": "^26.6.12",
+    "@vitest/coverage-v8": "^5.1.2",
     "clsx": "^2.1.1",
     "cors": "^2.8.6",
     "express": "^5.3.0",
@@ -87,6 +90,7 @@
     "pino-pretty": "^13.2.0",
     "preact": "^11.3.0",
     "realue": "^5.0.0-beta.1",
+    "setup-github": "^1.6.1",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
     "unchangeable": "^2.2.0",
