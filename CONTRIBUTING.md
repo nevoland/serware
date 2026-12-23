@@ -9,7 +9,7 @@ This document describes how to set up, test and release this project, along with
 - `npm install`
 - Install the Oxc extension in your editor to format and fix files on save: the recommended extensions in VS Code, or [Oxc](https://zed.dev/extensions/oxc) in Zed
 
-`npm run dev` then serves the application, also meant to try out the library, on `http://localhost:5173`. It updates the page on each change, and restarts the server when a file of `src/server/` changes. The server mounts Serware handlers in Express with the `onUse` adapter, in [`src/server/middlewares/serware.ts`](src/server/middlewares/serware.ts): requests that no Serware route matches go to the next Express middleware, the development server of Vite, or the built application in production.
+`npm run dev` then serves the application, also meant to try out the library, on `http://localhost:5173`. It updates the page on each change, and restarts the server when a file of `src/server/` changes. The server mounts Serware handlers in Express with the `onUse` adapter, in [`src/server/middlewares/serware.ts`](src/server/middlewares/serware.ts), which routes the requests to the modules of `src/server/routes/` with `routeFolder`: requests that no Serware route matches go to the next Express middleware, the development server of Vite, or the built application in production.
 
 ## Project structure
 
@@ -19,6 +19,7 @@ The `adapters/`, `constants/`, `errors/`, `handlers/`, `responses/`, `tools/`, `
 
 - `lib/`: the library, published as the package
   - `main.ts`: the entry point of the package, which exports everything from the modules of the folders below
+  - `routing.ts`: the entry point of `serware/routing`, which exports the functions that build and match routes, such as `matchRoute`, for browsers too: Oxlint rejects imports of Node modules in their files
   - `adapters/`: functions that adapt Serware handlers to the `request` and `upgrade` events of a Node HTTP server (`onRequest`, `onUpgrade`) or to the middleware API of Express (`onUse`), along with the mock requests, responses and sockets that test handlers without a network connection
   - `constants/`: constants, one per file
   - `errors/`: errors, one per file, such as `HTTPError`, which `handleError` responds with
@@ -36,6 +37,8 @@ The `adapters/`, `constants/`, `errors/`, `handlers/`, `responses/`, `tools/`, `
 - `src/server/`: the Express server, which Node runs without a build step
   - `main.ts`: the entry point, which serves the application through the Vite development server, or the built application of `public/` in production
   - `middlewares/`: Express middlewares, one per file, such as `serware.ts`, which mounts Serware handlers with the `onUse` adapter
+  - `routes/`: the routes of the server, such as `setup/GET.ts` for `GET /setup` (see [File-system routing](README.md#file-system-routing))
+  - `routes.ts`: the list of the modules of `routes/`, which vite-plugin-module-list generates like the modules above
   - `logger.ts`: the Pino logger, with its production transport in `logger-transports/`
   - `watch.js`: starts the server for `npm run dev`, and restarts it on each change
 - `src/public/`: files copied as they are into the built application
